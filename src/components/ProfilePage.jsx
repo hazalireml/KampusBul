@@ -1,3 +1,4 @@
+import ThemePicker from '../ThemePicker.jsx';
 
 import { useState } from 'react';
 
@@ -30,7 +31,7 @@ function ProfilePage({ user, onBack, onSave, onLogout }) {
 
   return (
     <div className="profile-page">
-      <div className="profile-container">
+      <div className="profile-container"><ThemePicker />
         <button className="profile-back" onClick={onBack}>
           ← Ana sayfaya dön
         </button>

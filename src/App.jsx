@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react';
 import './App.css';
+import ThemePicker from './ThemePicker.jsx';
+import campus from './campus.svg';
 import { supabase } from './lib/supabase.js';
 import ItemForm from './components/ItemForm.jsx';
 import ItemList from './components/ItemList.jsx';
@@ -61,6 +63,7 @@ useEffect(() => {
   const handleUniversity = () => {
     if (university) {
       setSelectedUniversity(university);
+      window.scrollTo(0, 0);
     }
   };
   
@@ -218,17 +221,18 @@ if (showAuth) {
       {/* ÜST MENÜ */}
       <nav className="main-navbar">
         <div className="navbar-inner">
-          <a href="#" className="brand">
-            <span className="brand-icon">⌕</span>
+          <a href="#" className="brand" onClick={() => setSelectedUniversity("")}>
+            <span className="brand-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="white" strokeWidth="3"><circle cx="12" cy="12" r="8"/><path d="m18 18 6 6" strokeLinecap="round"/><path fill="white" stroke="none" d="M12 16C3 10 11 7 12 11C14 7 21 10 12 16"/></svg></span>
             Kampüs<span>Bul</span>
           </a>
 
-          <div className="nav-links">
+          <div className="nav-links" onClick={() => setSelectedUniversity("")}>
             <a href="#anasayfa">Ana Sayfa</a>
             <a href="#kategoriler">Kategoriler</a>
             <a href="#nasil-calisir">Nasıl Çalışır?</a>
           </div>
 
+          <ThemePicker />
           {currentUser ? (
   <div className="navbar-user-actions">
     <button
@@ -247,7 +251,7 @@ if (showAuth) {
     className="nav-action"
     onClick={() => setShowAuth(true)}
   >
-    Giriş Yap / Kayıt Ol →
+    Giriş Yap / Kayıt Ol
   </button>
 )}
         </div>
@@ -260,7 +264,7 @@ if (showAuth) {
             <div className="hero-content">
               <div className="hero-label">
                 <span className="status-dot"></span>
-                Üniversite hayatı için yeni bir kolaylık
+                Kampüsün kayıp eşya platformu
               </div>
 
               <h1>
@@ -270,9 +274,7 @@ if (showAuth) {
               </h1>
 
               <p className="hero-description">
-                Kampüsünde kaybettiğin veya bulduğun eşyaları
-                paylaş. Belki de birinin aradığı şey tam olarak
-                senin bulduğundur.
+                Kampüsünde kaybettiğin eşyayı ara, bulduğun eşyayı paylaş. Bir ilanla sahibine ulaşmasına yardımcı ol.
               </p>
 
               <div className="hero-buttons">
@@ -291,33 +293,10 @@ if (showAuth) {
               </div>
             </div>
 
-            <div className="hero-visual">
-              <div className="visual-circle"></div>
-
-              <div className="floating-card card-top">
-                <span className="floating-icon">🎒</span>
-                <div>
-                  <strong>Kayıp eşya</strong>
-                  <small>Bir çanta aranıyor</small>
-                </div>
-              </div>
-
-              <div className="main-illustration">
-                <div className="illustration-symbol">⌕</div>
-                <div className="illustration-text">
-                  <strong>Aradığın burada olabilir.</strong>
-                  <span>Kampüsünle yeniden buluş.</span>
-                </div>
-              </div>
-
-              <div className="floating-card card-bottom">
-                <span className="floating-icon">🔑</span>
-                <div>
-                  <strong>Bulunan eşya</strong>
-                  <small>Bir anahtar bulundu</small>
-                </div>
-                <span className="success-mark">✓</span>
-              </div>
+            <div className="hero-visual" aria-hidden="true">
+              <img src={campus} alt="" />
+              <div className="tag lost"><b>?</b>Kayıp eşya</div>
+              <div className="tag found"><b>✓</b>Eşya bulundu</div>
             </div>
           </section>
 
@@ -374,7 +353,7 @@ if (showAuth) {
 
             <div className="category-grid">
               <a href="#universite-sec" className="category-card">
-                <div className="category-icon lost-icon">⌕</div>
+                <div className="category-icon lost-icon">⚲</div>
                 <h3>Bir şey mi kaybettin?</h3>
                 <p>Kaybettiğin eşyayı tarif et ve ilan oluştur.</p>
                 <span>İlan oluştur →</span>
@@ -388,7 +367,7 @@ if (showAuth) {
               </a>
 
               <a href="#universite-sec" className="category-card">
-                <div className="category-icon search-icon">⌕</div>
+                <div className="category-icon search-icon">☷</div>
                 <h3>Bir eşyayı mı arıyorsun?</h3>
                 <p>Kampüsündeki ilanları inceleyerek aradığını bul.</p>
                 <span>İlanları incele →</span>

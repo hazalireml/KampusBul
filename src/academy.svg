@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400">
+<defs>
+<g id="pillar" stroke="#713042" stroke-width="1.5" fill="#fff7e9">
+<path d="M-11 0H11V6H8L10 111H13V119H-13V111H-10L-8 6H-11Z"/>
+<path d="M-8 7H8M-10 110H10M-4 12V105M1 12V105M6 12V105"/>
+</g>
+<g id="window" fill="#703347"><path d="M0 0a10 10 0 0 1 20 0v30H0Z"/><path d="M10 -10V30M0 4H20" stroke="#f9e6ce" stroke-width="2"/></g>
+<g id="wing"><path fill="#ebd4bb" d="M48 193H174V313H48Z"/><path fill="#793446" d="M38 193L65 167H174V193Z"/>
+<path d="M42 199H170M42 255H170M42 260H170M42 306H170" stroke="#723143" stroke-width="3"/>
+<use href="#window" x="62" y="215"/><use href="#window" x="62" y="275"/><use href="#window" x="95" y="215"/><use href="#window" x="95" y="275"/><use href="#window" x="128" y="215"/><use href="#window" x="128" y="275"/></g>
+<g id="tree"><path fill="#916451" d="M0 0Q-36 -30 0 -126Q36 -30 0 0"/><path d="M0 18V-83" stroke="#683143" stroke-width="3"/></g>
+</defs>
+<circle cx="270" cy="206" r="174" fill="#f2dfc2"/><circle cx="270" cy="206" r="188" fill="none" stroke="#c9a365"/>
+<g fill="none" stroke="#a5734e" stroke-width="2"><path d="M42 140H140M377 114H510M400 103H450M82 129H155M103 68q9 -3 16 6q7 -9 17 -7M392 50q9 -3 16 6q7 -9 17 -7"/></g>
+<use href="#wing"/><use href="#wing" transform="translate(540) scale(-1 1)"/>
+<path fill="#773246" d="M158 173H382V315H158Z"/>
+<path fill="#c89661" d="M249 315V254a21 21 0 0 1 42 0v61Z"/>
+<path stroke="#6a273c" stroke-width="3" fill="#fff7e9" d="M146 179H394V194H146ZM130 179L270 98L410 179Z"/>
+<path fill="#7e3548" d="M160 171L270 109L380 171Z"/>
+<circle cx="270" cy="145" r="17" fill="#fff6e1" stroke="#c39354" stroke-width="4"/>
+<path d="M270 133V145L279 150" fill="none" stroke="#793446" stroke-width="3"/>
+<path d="M270 98V41" stroke="#783042" stroke-width="3"/><path d="M270 41q21 -8 42 2v25q-21 -10 -42 -2" fill="#85263e"/>
+<use href="#pillar" x="169" y="194"/><use href="#pillar" x="207" y="194"/><use href="#pillar" x="244" y="194"/><use href="#pillar" x="296" y="194"/><use href="#pillar" x="333" y="194"/><use href="#pillar" x="371" y="194"/>
+<path d="M36 315H504M143 322H397M131 329H409M119 336H421" stroke="#703347" stroke-width="5"/>
+<use href="#tree" x="34" y="296"/><use href="#tree" x="506" y="296"/>
+</svg>

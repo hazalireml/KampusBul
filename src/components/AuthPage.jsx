@@ -1,3 +1,4 @@
+import ThemePicker from '../ThemePicker.jsx';
 
 import { useState } from 'react';
 
@@ -55,7 +56,7 @@ function AuthPage({ onLogin, onRegister, onBack }) {
 
   return (
     <div className="auth-page">
-      <div className="auth-container">
+      <div className="auth-container"><ThemePicker />
 
         <button className="auth-back" onClick={onBack} type="button">
           ← Ana sayfaya dön
