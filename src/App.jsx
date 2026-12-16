@@ -66,30 +66,50 @@ useEffect(() => {
 }, []);
 
 
+
 useEffect(() => {
-  const fetchItems = async () => {
-    setLoading(true);
-    setDataError('');
+  const fetchItems = async (showLoading = false) => {
+    if (showLoading) {
+      setLoading(true);
+    }
 
     try {
-      const { data, error } = await supabase
-        .from('items')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const response = await fetch('http://localhost:3001/items');
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('İlanlar sunucudan alınamadı.');
+      }
 
-      setItems(data || []);
+      const data = await response.json();
+
+      const formattedItems = data.map((item) => ({
+        ...item,
+        image_url: item.image_url ?? item.image ?? null,
+        created_at: item.created_at ?? item.date ?? null,
+      }));
+
+      setItems(formattedItems);
+      setDataError('');
+
     } catch (error) {
       console.error('İlanları getirme hatası:', error);
       setDataError('İlanlar yüklenemedi: ' + error.message);
     } finally {
-      setLoading(false);
+      if (showLoading) {
+        setLoading(false);
+      }
     }
   };
 
-  fetchItems();
+  fetchItems(true);
+
+  const interval = setInterval(() => {
+    fetchItems(false);
+  }, 5000);
+
+  return () => clearInterval(interval);
 }, []);
+
 // Kullanıcının okunmamış mesaj sayısını Supabase'den getirir.
 useEffect(() => {
   if (!currentUser) {
@@ -152,6 +172,7 @@ useEffect(() => {
   };
   //İLAN EKLEME VE SİLME FONKSİYONLARI
   
+
 const handleAddItem = async (newItem) => {
   if (!currentUser) {
     setShowAuth(true);
@@ -159,42 +180,50 @@ const handleAddItem = async (newItem) => {
   }
 
   try {
-    
-// Supabase'e kaydedilecek ilan bilgilerini hazırlıyoruz.
-  const itemToSave = {
-  type: newItem.type,
-  name: newItem.name,
-  category: newItem.category,
-  color: newItem.color,
-  location: newItem.location,
-  description: newItem.description,
-  university: selectedUniversity,
-  image_url: newItem.image_url || null,
-  user_id: currentUser.id,
-  latitude: newItem.latitude ?? null,
-longitude: newItem.longitude ?? null,
-};
+    const itemToSave = {
+      type: newItem.type,
+      name: newItem.name,
+      category: newItem.category,
+      color: newItem.color,
+      location: newItem.location,
+      description: newItem.description,
+      university: selectedUniversity,
+      image_url: newItem.image_url || null,
+      user_id: currentUser.id,
+      latitude: newItem.latitude ?? null,
+      longitude: newItem.longitude ?? null,
+      date: new Date().toISOString(),
+      status: 'aktif',
+    };
 
+    const response = await fetch('http://localhost:3001/items', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(itemToSave),
+    });
 
-    const { data, error } = await supabase
-      .from('items')
-      .insert(itemToSave)
-      .select()
-      .single();
+    if (!response.ok) {
+      throw new Error('İlan JSON Server kayıt işlemi başarısız.');
+    }
 
-    if (error) throw error;
+    const savedItem = await response.json();
 
-    setItems((previousItems) =>
-      [data, ...previousItems]
-    );
+    setItems((previousItems) => [
+      savedItem,
+      ...previousItems,
+    ]);
 
     alert('İlan başarıyla yayınlandı!');
+
   } catch (error) {
     console.error('İlan ekleme hatası:', error);
     alert('İlan kaydedilemedi: ' + error.message);
     throw error;
   }
 };
+
 
 // İLAN SİLME FONKSİYONU
   
@@ -206,7 +235,6 @@ const handleDeleteItem = async (itemOrId) => {
     return;
   }
 
-  // Bileşenden ilan nesnesi veya ID gelmesine izin veriyoruz.
   const itemId =
     typeof itemOrId === 'object' ? itemOrId.id : itemOrId;
 
@@ -219,16 +247,38 @@ const handleDeleteItem = async (itemOrId) => {
   if (!confirmed) return;
 
   try {
-    const { error } = await supabase
-      .from('items')
-      .delete()
-      .eq('id', itemId)
-      .eq('user_id', currentUser.id);
+    // İlanı sunucudan getir.
+    const checkResponse = await fetch(
+      `http://localhost:3001/items/${itemId}`
+    );
 
-    if (error) throw error;
+    if (!checkResponse.ok) {
+      throw new Error('İlan bulunamadı.');
+    }
+
+    const existingItem = await checkResponse.json();
+
+    // İlanın sahibini kontrol et.
+    if (String(existingItem.user_id) !== String(currentUser.id)) {
+      throw new Error('Bu ilanı silme yetkiniz yok.');
+    }
+
+    // İlanı sil.
+    const response = await fetch(
+      `http://localhost:3001/items/${itemId}`,
+      {
+        method: 'DELETE',
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('İlan silinemedi.');
+    }
 
     setItems((previousItems) =>
-      previousItems.filter((item) => item.id !== itemId)
+      previousItems.filter(
+        (item) => String(item.id) !== String(itemId)
+      )
     );
 
     alert('İlan silindi.');
@@ -237,10 +287,6 @@ const handleDeleteItem = async (itemOrId) => {
     alert('İlan silinemedi: ' + error.message);
   }
 };
-
-
-
-
 // Düzenlenecek ilanı seçer ve mevcut konumunu da haritaya aktarır.
 const handleEditItem = (item) => {
   setEditingItem(item);
@@ -296,31 +342,53 @@ const handleUpdateItem = async (event) => {
   if (!editingItem || !currentUser) return;
 
   try {
-    const { data, error } = await supabase
-      .from('items')
-      .update({
-  type: editForm.type,
-  name: editForm.name.trim(),
-  category: editForm.category.trim(),
-  color: editForm.color.trim(),
-  location: editForm.location.trim(),
-  description: editForm.description.trim(),
+    // Önce ilanın sahibini kontrol et.
+    const checkResponse = await fetch(
+      `http://localhost:3001/items/${editingItem.id}`
+    );
 
-  // Haritada seçilen yeni koordinatları da kaydediyoruz.
-  latitude: editForm.latitude ?? null,
-  longitude: editForm.longitude ?? null,
-})
-      .eq('id', editingItem.id)
-      .eq('user_id', currentUser.id)
-      .select()
-      .single();
+    if (!checkResponse.ok) {
+      throw new Error('İlan bulunamadı.');
+    }
 
-    if (error) throw error;
+    const existingItem = await checkResponse.json();
 
-    // Güncellenen ilanı ekrandaki listeye yansıtıyoruz.
+    if (String(existingItem.user_id) !== String(currentUser.id)) {
+      throw new Error('Bu ilanı düzenleme yetkiniz yok.');
+    }
+
+    // İlan bilgilerini güncelle.
+    const response = await fetch(
+      `http://localhost:3001/items/${editingItem.id}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          type: editForm.type,
+          name: editForm.name.trim(),
+          category: editForm.category.trim(),
+          color: editForm.color.trim(),
+          location: editForm.location.trim(),
+          description: editForm.description.trim(),
+          latitude: editForm.latitude ?? null,
+          longitude: editForm.longitude ?? null,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('İlan güncellenemedi.');
+    }
+
+    const updatedItem = await response.json();
+
     setItems((previousItems) =>
       previousItems.map((item) =>
-        item.id === data.id ? data : item
+        String(item.id) === String(updatedItem.id)
+          ? updatedItem
+          : item
       )
     );
 
@@ -333,7 +401,6 @@ const handleUpdateItem = async (event) => {
     alert('İlan güncellenemedi: ' + error.message);
   }
 };
-
 // Kullanıcının e-posta ve şifresiyle giriş yapmasını sağlıyoruz.
 const handleLogin = async ({ email, password }) => {
   const { error } = await supabase.auth.signInWithPassword({

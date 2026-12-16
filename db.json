@@ -1,18 +1,21 @@
-
 {
   "items": [
     {
-      "id": "1",
       "type": "Kayıp",
-      "name": "Örnek eşya ilanı",
-      "category": "Elektronik",
-      "color": "Siyah",
-      "location": "Kütüphane",
-      "description": "Test amacıyla oluşturulmuş örnek ilan.",
+      "name": "kulaklık",
+      "category": "Kişisel Eşya",
+      "color": "beyaz",
+      "location": "merkez",
+      "description": "",
       "university": "Bartın Üniversitesi",
-      "date": "2026-12-10",
-      "image": ""
+      "image_url": "https://ongzupyelokslisgudfp.supabase.co/storage/v1/object/public/item-images/e28a0bc4-1eaa-4974-93d7-d64bd07e4712/7d498e86-b537-4761-90c1-41a62c757fa3.jpg",
+      "user_id": "e28a0bc4-1eaa-4974-93d7-d64bd07e4712",
+      "latitude": 41.620178897871526,
+      "longitude": 32.336877267028434,
+      "date": "2026-12-16T23:10:06.051Z",
+      "status": "aktif",
+      "id": "Zh-Bar4WQTo"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
-
