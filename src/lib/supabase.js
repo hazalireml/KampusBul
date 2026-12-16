@@ -1,23 +1,17 @@
 
+// Supabase istemcisini projeye dahil ediyoruz.
 import { createClient } from '@supabase/supabase-js';
 
+// Supabase proje adresini ve API anahtarını .env dosyasından alıyoruz.
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-const unavailable = async () => ({
-  error: new Error('Giriş ve kayıt için Supabase ayarları gerekli. Yerel modda ilanları kullanabilirsin.'),
-});
+// Gerekli bağlantı bilgileri yoksa açık bir hata veriyoruz.
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    'Supabase bağlantı bilgileri bulunamadı. Proje ana dizinindeki .env dosyasını kontrol et.'
+  );
+}
 
-const guest = {
-  auth: {
-    getSession: async () => ({ data: { session: null }, error: null }),
-    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-    signInWithPassword: unavailable,
-    signUp: unavailable,
-  },
-};
-
-export const supabase = import.meta.env.DEV && (!supabaseUrl || !supabaseKey)
-  ? guest
-  : createClient(supabaseUrl, supabaseKey);
-
+// Supabase bağlantısını oluşturuyoruz.
+export const supabase = createClient(supabaseUrl, supabaseKey);

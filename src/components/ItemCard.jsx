@@ -1,62 +1,127 @@
 
-function ItemCard({ item, onDelete }) {
+import React from 'react';
+
+// İlan tarihini Türkçe ve okunabilir biçimde gösterir.
+const formatDate = (date) => {
+  if (!date) return 'Tarih belirtilmedi';
+
+  return new Date(date).toLocaleDateString('tr-TR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+};
+
+// Tek bir ilanı modern kart tasarımıyla gösterir.
+function ItemCard({
+  item,
+  onDelete,
+  onEdit,
+  onViewDetails,
+  currentUser,
+}) {
+  // İlanın giriş yapan kullanıcıya ait olup olmadığını kontrol eder.
+  const isOwner = currentUser?.id === item.user_id;
+
+  // İlan türüne göre kart etiketini belirler.
+  const isLost = item.type === 'Kayıp';
+
   return (
-    <div className="card border-0 shadow-sm rounded-4 h-100">
+    <article className="kampus-item-card">
 
-      <div className="card-body p-4">
+      {/* İlan fotoğrafı veya fotoğraf yoksa görsel alanı */}
+      <div className="item-card-image">
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt={item.name || 'İlan fotoğrafı'}
+            loading="lazy"
+          />
+        ) : (
+          <div className="item-image-placeholder">
+            <i className="bi bi-image"></i>
+            <span>Fotoğraf eklenmemiş</span>
+          </div>
+        )}
 
-        <div className="d-flex justify-content-between mb-3">
-          <span className={`badge ${
-            item.type === 'Kayıp'
-              ? 'bg-danger-subtle text-danger'
-              : 'bg-success-subtle text-success'
-          }`}>
-            {item.type}
+        {/* Kayıp veya bulundu etiketini gösterir */}
+        <span className={`item-type-badge ${isLost ? 'lost' : 'found'}`}>
+          <i className={`bi ${isLost ? 'bi-search' : 'bi-check-circle'}`}></i>
+          {item.type}
+        </span>
+
+        {/* Teslim edilen ilanları ayrıca işaretler */}
+        {item.status === 'teslim_edildi' && (
+          <span className="item-delivered-badge">
+            Teslim edildi
           </span>
+        )}
+      </div>
 
-          <span className="text-secondary small">
-            {item.date}
-          </span>
+      {/* İlanın metin ve işlem alanı */}
+      <div className="item-card-content">
+
+        {/* Tarih ve kategori bilgileri */}
+        <div className="item-card-meta">
+          <span>{item.category || 'Diğer'}</span>
+          <time>{formatDate(item.created_at)}</time>
         </div>
-           {item.image && (
-            <img
-              src={item.image}
-              alt={item.name}
-              className="img-fluid rounded-3 mb-3"
-              style={{
-                width: '100%',
-                  height: '180px',
-                  objectFit: 'cover'
-              }}/>
-)}
-        <h5 className="fw-bold">{item.name}</h5>
 
-        <p className="text-secondary mb-2">
-          Kategori: {item.category}
+        {/* Eşya adı */}
+        <h3 className="item-card-title">
+          {item.name || 'İsimsiz ilan'}
+        </h3>
+
+        {/* İlan açıklaması */}
+        <p className="item-card-description">
+          {item.description || 'Bu ilan için açıklama eklenmemiş.'}
         </p>
 
-        <p className="text-secondary mb-2">
-          Renk: {item.color}
-        </p>
+        {/* Eşyanın bulunduğu veya kaybedildiği konum */}
+        <div className="item-card-location">
+          <i className="bi bi-geo-alt"></i>
+          <span>{item.location || 'Konum belirtilmedi'}</span>
+        </div>
 
-        <p className="text-secondary mb-2">
-          <i className="bi bi-geo-alt"></i> {item.location}
-        </p>
-
-        <p className="text-secondary small">
-          {item.description}
-        </p>
-
+        {/* İlan ayrıntılarını açar */}
         <button
-          className="btn btn-outline-danger btn-sm mt-2"
-          onClick={() => onDelete(item.id)}
+          type="button"
+          className="item-details-button"
+          onClick={() => onViewDetails?.(item)}
         >
-          İlanı Sil
+          İlan detaylarını incele
+          <i className="bi bi-arrow-right"></i>
         </button>
 
+        {/* İlan sahibi için düzenleme ve silme işlemleri */}
+        {isOwner && (
+          <div className="item-owner-actions">
+
+            <button
+              type="button"
+              className="item-edit-button"
+              onClick={() => onEdit?.(item)}
+            >
+              <i className="bi bi-pencil"></i>
+              Düzenle
+            </button>
+
+            <button
+              type="button"
+              className="item-delete-button"
+              onClick={() => onDelete?.(item)}
+            >
+              <i className="bi bi-trash"></i>
+              Sil
+            </button>
+
+          </div>
+        )}
+
       </div>
-    </div>
+    </article>
   );
 }
 
+// Kart bileşenini diğer dosyalarda kullanılabilmesi için dışa aktarır.
 export default ItemCard;

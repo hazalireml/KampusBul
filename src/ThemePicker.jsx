@@ -1,36 +1,59 @@
-import { useLayoutEffect, useState } from 'react'
-import './themes.css'
 
+import { useLayoutEffect, useState } from 'react';
+import './themes.css';
+
+// Kullanılabilecek iki tema.
 const themes = [
-  ['bloom', 'Pudra ve nane', 'linear-gradient(135deg,#ffc2dd 50%,#a8e8c7 50%)'],
-  ['academy', 'Akademik bordo', '#812d43'],
-  ['atlas', 'Kampüs atlası', '#105668'],
-]
-const key = 'kampusbul.theme'
+  { id: 'light', label: 'Gündüz modu', icon: '☀' },
+  { id: 'dark', label: 'Karanlık mod', icon: '☾' },
+];
 
-function readTheme() {
+// Kullanıcının daha önce seçtiği temayı hatırlar.
+const readTheme = () => {
   try {
-    const saved = localStorage.getItem(key)
-    if (themes.some(([id]) => id === saved)) return saved
-  } catch { /* Depolama kapalıyken sayfadaki seçim korunur. */ }
-  return document.documentElement.dataset.theme || 'bloom'
-}
+    const savedTheme = localStorage.getItem('kampusbul.theme');
+
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme;
+    }
+  } catch {
+    // Depolama kullanılamazsa varsayılan tema açılır.
+  }
+
+  return 'light';
+};
 
 export default function ThemePicker() {
-  const [theme, select] = useState(readTheme)
+  // Aktif temayı saklar.
+  const [theme, setTheme] = useState(readTheme);
+
+  // Tema değiştiğinde sayfanın tamamına uygular.
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.bsTheme = 'light'
-    try { localStorage.setItem(key, theme) } catch { /* Seçim geçerli sayfada çalışır. */ }
-  }, [theme])
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.bsTheme = theme;
+
+    try {
+      localStorage.setItem('kampusbul.theme', theme);
+    } catch {
+      // Tema seçimi depolama olmadan da çalışır.
+    }
+  }, [theme]);
 
   return (
-    <div className="themes" role="group" aria-label="Tema seçimi">
-      {themes.map(([id, name, color]) => (
-        <button key={id} type="button" aria-label={name} title={name}
-          aria-pressed={theme === id} onClick={() => select(id)}
-          style={{ '--swatch': color }} />
+    <div className="theme-picker" role="group" aria-label="Görünüm seçimi">
+      {themes.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={`theme-option ${theme === item.id ? 'active' : ''}`}
+          aria-label={item.label}
+          aria-pressed={theme === item.id}
+          title={item.label}
+          onClick={() => setTheme(item.id)}
+        >
+          <span aria-hidden="true">{item.icon}</span>
+        </button>
       ))}
     </div>
-  )
+  );
 }
